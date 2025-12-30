@@ -1,0 +1,29 @@
+.neon-box {
+  background: rgba(60, 0, 90, 0.4);
+  border: 2px solid #b84cff;
+  box-shadow:
+    0 0 10px #b84cff,
+    0 0 20px #7a2cff;
+  padding: 30px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.neon-box input {
+  width: 220px;
+  padding: 10px;
+  font-size: 18px;
+  text-align: center;
+  border: none;
+  outline: none;
+  margin-top: 10px;
+}
+
+.neon-box button {
+  margin-top: 15px;
+  padding: 10px 20px;
+  background: #b84cff;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+}

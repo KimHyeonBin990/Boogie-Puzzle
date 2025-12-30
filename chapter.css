@@ -1,0 +1,290 @@
+/* chapter.css */
+/* - Chapter 화면(섬 카드) 스타일
+   - 배경: 바다 그라데이션
+   - 카드: 수채화 섬 이미지 + 텍스트 오버레이
+*/
+
+* { box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  background: #000;
+  color: #fff;
+}
+
+.screen {
+  display: none;
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+}
+.screen.active { display: block; }
+
+button { font: inherit; cursor: pointer; }
+
+/* =========================
+   Chapter 배경/레이어
+========================= */
+#screen-chapter {
+  position: relative;
+  overflow: hidden;
+}
+
+#screen-chapter .ocean-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 30% 20%, #1b8fd6 0%, #06304b 40%, #010a12 100%);
+  z-index: 0;
+}
+
+#screen-chapter .ocean-bubbles {
+  position: absolute;
+  inset: 0;
+  opacity: 0.18;
+  background-image:
+    radial-gradient(circle at 20% 80%, rgba(255,255,255,0.35) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 60%, rgba(255,255,255,0.28) 0 2px, transparent 3px),
+    radial-gradient(circle at 40% 30%, rgba(255,255,255,0.22) 0 2px, transparent 3px),
+    radial-gradient(circle at 85% 20%, rgba(255,255,255,0.18) 0 2px, transparent 3px);
+  animation: bubblesMove 10s linear infinite;
+  z-index: 1;
+}
+
+@keyframes bubblesMove {
+  0%   { transform: translateY(10px); }
+  50%  { transform: translateY(-10px); }
+  100% { transform: translateY(10px); }
+}
+
+@keyframes bubbleFloat {
+  from { transform: translate3d(0, 0, 0) scale(0.95); }
+  to   { transform: translate3d(var(--drift, 0px), -120vh, 0) scale(1.08); }
+}
+
+@keyframes bubbleFade {
+  0%   { opacity:0; transform:scale(0.8); }
+  20%  { opacity:0.5; }
+  50%  { opacity:0.35; }
+  100% { opacity:0; transform:scale(1.1); }
+}
+
+@keyframes bubbleUp {
+  0% {
+    opacity:0;
+    transform: translateY(0) scale(0.7);
+  }
+  20% {
+    opacity:0.4;
+  }
+  100% {
+    opacity:0;
+    transform: translateY(calc(-1 * var(--rise))) scale(1.05);
+  }
+}
+
+
+/* =========================
+   Header
+========================= */
+.chapter-header {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 34px 54px 14px;
+  gap: 18px;
+}
+
+.chapter-title-wrap { max-width: 740px; }
+
+.chapter-title {
+  margin: 0;
+  font-size: 44px;
+  letter-spacing: -1px;
+}
+
+.chapter-sub {
+  margin: 10px 0 0;
+  opacity: 0.88;
+  line-height: 1.45;
+}
+
+.wallet {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(0,0,0,0.34);
+  border: 1px solid rgba(255,255,255,0.16);
+  box-shadow: 0 0 18px rgba(0, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+}
+
+.wallet-label { opacity: 0.9; }
+.wallet-value { font-weight: 800; font-size: 20px; }
+
+/* =========================
+   Cards
+========================= */
+.chapter-main {
+  position: relative;
+  z-index: 5;
+  padding: 18px 54px 0;
+}
+
+.chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(240px, 1fr));
+  gap: 22px;
+  margin-top: 18px;
+  align-items: stretch;
+}
+
+.chapter-card {
+  position: relative;
+
+  /* 🔥 핵심: 정사각형 */
+  aspect-ratio: 1 / 1;
+
+  border-radius: 22px;
+  overflow: hidden;
+  cursor: pointer;
+
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.08);
+
+  box-shadow:
+    0 10px 26px rgba(0,0,0,0.35),
+    inset 0 0 0 1px rgba(255,255,255,0.06);
+
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+/* 섬 이미지 레이어 */
+.chapter-card .island {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center 58%;
+  transform: scale(1.06);
+  filter: saturate(1.06) contrast(1.02);
+}
+
+/* 텍스트 가독성 오버레이 */
+.chapter-card::after {
+  content:"";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0,0,0,0.56) 0%,
+    rgba(0,0,0,0.28) 46%,
+    rgba(0,0,0,0.00) 72%
+  );
+  z-index: 1;
+}
+
+.chapter-card > * { position: relative; z-index: 2; }
+
+.chapter-card:hover {
+  transform: translateY(-8px) scale(1.01);
+  box-shadow: 0 22px 58px rgba(0,0,0,0.42);
+}
+.chapter-card .island {
+  position: absolute;
+  inset: 0;
+
+  /* 🔥 이미지 꽉 채우기 */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  filter: saturate(1.05) brightness(0.95);
+  transform: scale(1.05);
+}
+
+/* 뱃지/이름 위치 */
+.card-badge {
+  position: absolute;
+  left: 18px;
+  top: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.22);
+  color: #fff;
+  font-weight: 900;
+  font-size: 13px;
+  backdrop-filter: blur(10px);
+}
+
+.card-name {
+  position: absolute;
+  left: 18px;
+  bottom: 16px;
+  font-size: 22px;
+  font-weight: 900;
+  color: rgba(255,255,255,0.96);
+  text-shadow: 0 6px 16px rgba(0,0,0,0.46);
+}
+
+/* 살짝 흔들(힐링) */
+@keyframes wobble {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.idle-wobble { animation: wobble 4.2s ease-in-out infinite; }
+.chapter-card:nth-child(2).idle-wobble { animation-delay: .3s; }
+.chapter-card:nth-child(3).idle-wobble { animation-delay: .6s; }
+.chapter-card:nth-child(4).idle-wobble { animation-delay: .9s; }
+
+/* =========================
+   Footer
+========================= */
+.chapter-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+}
+
+.ghost-btn {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.22);
+  background: rgba(0,0,0,0.24);
+  color: #fff;
+  opacity: 0.86;
+  backdrop-filter: blur(8px);
+}
+.ghost-btn:hover { opacity: 1; }
+
+/* 반응형 */
+@media (max-width: 1100px) {
+  .chapter-grid { grid-template-columns: repeat(2, minmax(220px, 1fr)); }
+}
+@media (max-width: 640px) {
+  .chapter-header { padding: 22px 18px 12px; flex-direction: column; }
+  .chapter-main { padding: 0 18px; }
+  .chapter-grid { grid-template-columns: 1fr; }
+}
+
+.hidden { display:none !important; }
+
+#mascot-turtle {
+  position: fixed;
+  width: 120px;        /* ⭐ 여기서 크기 조절 */
+  height: auto;
+  pointer-events: none;
+  z-index: 4;
+  transition: transform 0.12s ease;
+}

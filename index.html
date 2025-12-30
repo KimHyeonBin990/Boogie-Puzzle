@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>부기 퍼즐 게임</title>
+
+  <link rel="stylesheet" href="./base.css" />
+  <link rel="stylesheet" href="./neon.css" />
+  <link rel="stylesheet" href="./intro.css" />
+  <link rel="stylesheet" href="./chapter.css" />
+  <link rel="stylesheet" href="./stage.css" />
+  <link rel="stylesheet" href="./play.css" />
+</head>
+
+<body>
+
+  <!-- ================= Intro(잠금) 화면 ================= -->
+  <section id="screen-intro" class="screen active">
+    <div id="boong-layer" class="boong-layer"></div>
+    <img id="intro-turtle" src="Turtle.png" alt="turtle" />
+
+    <div class="intro-box neon-box">
+      <h1 class="intro-title">육잡이 김지은</h1>
+      <div class="intro-row">
+        <input id="password-input" type="password" maxlength="6" placeholder="비밀번호 6자리를 입력해줘" />
+        <button id="password-btn">입장</button>
+      </div>
+      <p id="password-msg"></p>
+    </div>
+  </section>
+
+  <!-- ================= Chapter 선택 화면 ================= -->
+  <section id="screen-chapter" class="screen">
+    <!-- 배경 레이어(챕터 화면 전용) -->
+    <div class="ocean-bg"></div>
+    <div class="ocean-bubbles" aria-hidden="true"></div>
+
+    <!-- ✅ 버블/거북이 오버레이는 chapter.js가 body에 자동 생성함 -->
+    <!-- (여기에는 bubble-layer / mascot-turtle 넣지 말기) -->
+
+    <header class="chapter-header">
+      <div class="chapter-title-wrap">
+        <h1 class="chapter-title">부기퍼즐게임</h1>
+        <p class="chapter-sub">
+          게임 설명: 사진을 맞추면 달란트가 쌓여요. 난이도별로 스테이지를 순서대로 클리어해보자!
+        </p>
+      </div>
+
+      <div class="wallet">
+        <span class="wallet-label">달란트:</span>
+        <span id="talent-text" class="wallet-value">0</span>
+      </div>
+    </header>
+
+    <main class="chapter-main">
+      <div class="chapter-grid">
+
+        <button class="chapter-card idle-wobble" data-chapter="easy">
+          <div class="island" style="background-image:url('island_easy.png');"></div>
+          <div class="card-badge">하</div>
+          <div class="card-name">하 구간</div>
+        </button>
+
+        <button class="chapter-card idle-wobble" data-chapter="medium">
+          <div class="island" style="background-image:url('island_medium.png');"></div>
+          <div class="card-badge">중</div>
+          <div class="card-name">중 구간</div>
+        </button>
+
+        <button class="chapter-card idle-wobble" data-chapter="medium to hard">
+          <div class="island" style="background-image:url('island_midhard.png');"></div>
+          <div class="card-badge">중상</div>
+          <div class="card-name">중상 구간</div>
+        </button>
+
+        <button class="chapter-card idle-wobble" data-chapter="hard">
+          <div class="island" style="background-image:url('island_hard.png');"></div>
+          <div class="card-badge">상</div>
+          <div class="card-name">상 구간</div>
+        </button>
+
+      </div>
+    </main>
+
+    <footer class="chapter-footer">
+      <button id="reset-save" class="ghost-btn">저장 초기화(테스트용)</button>
+    </footer>
+  </section>
+
+  <!-- ================= Stage 선택 화면 ================= -->
+  <section id="screen-stage" class="screen">
+    <div class="stage-bg"></div>
+
+    <header class="stage-header">
+      <button id="stage-back" class="icon-btn" title="뒤로">←</button>
+
+      <div class="stage-head-titles">
+        <h2 id="stage-title" class="stage-title">하 구간</h2>
+        <p id="stage-sub" class="stage-sub">스테이지를 선택해줘!</p>
+      </div>
+
+      <div class="wallet">
+        <span class="wallet-label">달란트:</span>
+        <span id="talent-text-stage" class="wallet-value">0</span>
+      </div>
+    </header>
+
+    <main class="stage-main">
+      <div id="stage-grid" class="stage-grid"></div>
+    </main>
+  </section>
+
+  <!-- ================= Play 화면 ================= -->
+  <section id="screen-play" class="screen">
+    <div id="play-bg" class="play-bg"></div>
+    <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+    <header class="play-header">
+      <button id="play-back" class="icon-btn" title="뒤로">←</button>
+
+      <div class="play-title">
+        <div class="play-title-main">부기의 퍼즐게임 🐢</div>
+        <div id="play-sub" class="play-title-sub">조각을 섞어두었어요. 두 개를 클릭해서 바꿔보자!</div>
+      </div>
+
+      <div class="play-info">
+        <div class="pill">달란트: <span id="talent-text-play">0</span></div>
+        <div class="pill">남은 시간: <span id="timer-text">00:00</span></div>
+        <div class="pill">보상: <span id="reward-text">0</span></div>
+      </div>
+    </header>
+
+    <main class="play-main">
+      <section class="panel">
+        <div class="panel-title">원본 사진</div>
+        <div class="original-wrap">
+          <img id="original-img" alt="original" />
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">퍼즐</div>
+        <div id="puzzle-board" class="puzzle-board"></div>
+      </section>
+    </main>
+
+    <!-- 성공/실패 모달 -->
+    <div id="modal" class="modal hidden">
+      <div class="modal-card">
+        <h3 id="modal-title">성공!</h3>
+        <p id="modal-msg"></p>
+        <div class="modal-actions">
+          <button id="modal-primary" class="modal-btn">확인</button>
+          <button id="modal-secondary" class="modal-btn ghost hidden">취소</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+ 
+  <!-- 스크립트 -->
+  <script src="./store.js"></script>
+  <script src="./app.js"></script>
+  <script src="bgm.js"></script>
+  <script src="./intro.js"></script>
+  <script src="./chapter.js"></script>
+  <script src="./play.js"></script>
+
+</body>
+</html>
